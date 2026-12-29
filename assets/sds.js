@@ -113,7 +113,7 @@
   function st(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   var mem = null;
   async function derive(code) {
-    var km = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(code).toLowerCase().replace(/\s+/g, '')), 'PBKDF2', false, ['deriveKey']);
+    var km = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(code).toLowerCase().replace(/[^a-z0-9]/g, '')), 'PBKDF2', false, ['deriveKey']);
     var k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: u8(SALT), iterations: N, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
     return b64(await crypto.subtle.exportKey('raw', k));
   }
@@ -150,7 +150,7 @@
     return idx;
   }
   async function hash(code) {
-    var norm = LOCK.salt + String(code).toLowerCase().replace(/\s+/g, '');
+    var norm = LOCK.salt + String(code).toLowerCase().replace(/[^a-z0-9]/g, '');
     var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(norm));
     return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('').slice(0, 24);
   }
@@ -183,7 +183,7 @@
         err.textContent = 'Checking…';
         if (await SDSTeacher.verify(v)) { store(KEY_UNLOCK, 'm:' + LOCK.mv); document.documentElement.classList.add('is-master'); open(); try { document.dispatchEvent(new CustomEvent('sds:master')); } catch (x) {} return; }
       }
-      err.textContent = 'That code did not work. Check it with your mentor.';
+      err.textContent = 'That code did not work here. This is the Unit 4 Student Teacher Edition, so it takes the Unit 4 student teacher code.';
       input.select();
     });
     function open() { if (document.body.getAttribute('data-page') === 'u4-flipbook') { location.reload(); return; } el.remove(); document.documentElement.classList.remove('locked'); }
